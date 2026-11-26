@@ -1,5 +1,6 @@
 from unittest import mock
 
+from django.contrib.auth.models import Permission
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -29,6 +30,12 @@ class TestStoragePathCrossOwnerDeletion(DirectoriesMixin, APITestCase):
             storage_path=storage_path,
         )
 
+        attacker.user_permissions.add(
+            Permission.objects.get(
+                codename="delete_storagepath",
+                content_type__app_label="documents",
+            ),
+        )
         self.client.force_authenticate(user=attacker)
 
         with mock.patch(
